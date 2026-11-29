@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.14.1 (2026-11-29)
 
 ### Fixed
 - Recipes the client data calls trainer recipes but no WoW Forever trainer teaches are left out of routes:
