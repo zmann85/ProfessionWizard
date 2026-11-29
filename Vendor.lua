@@ -37,6 +37,21 @@ ns.TRAINER_NOTES = {
 ns.NO_SOURCE = {
   [12719] = true, -- Explosive Arrow
   [12900] = true, -- Mobile Alarm
+  -- marked as trainer recipes in the client data, but no WoW Forever trainer list has them (timesaver.gg,
+  -- 29 Nov 2026), and the Classic ones were never taught: Draught of Tongues was planned and isn't in game
+  [2365] = true,    -- Draught of Tongues
+  [1250775] = true, -- Revealing Draught
+  [1255241] = true, -- Cleansing Stew
+  [1270632] = true, -- Critter Cookie
+  [12720] = true,   -- Goblin "Boom" Box
+  [12722] = true,   -- Goblin Radio
+  [12904] = true,   -- Gnomish Ham Radio
+  [13240] = true,   -- The Mortar: Reloaded
+  [7418] = true,    -- Enchant Bracer - Inferior Stamina
+  [458822] = true,  -- Occult Poison I (Season of Discovery)
+  [439500] = true,  -- Sebacious Poison (Season of Discovery)
+  [439503] = true,  -- Atrophic Poison (Season of Discovery)
+  [439505] = true,  -- Numbing Poison (Season of Discovery)
 }
 
 -- recipes with a cooldown (besides every Transmute): routes and material plans never use them

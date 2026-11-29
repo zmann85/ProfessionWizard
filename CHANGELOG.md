@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Recipes the client data calls trainer recipes but no WoW Forever trainer teaches are left out of routes:
+  Draught of Tongues (it was planned for Alchemy and isn't in the game), Revealing Draught, Cleansing Stew, Critter
+  Cookie, Goblin "Boom" Box, Goblin Radio, Gnomish Ham Radio, The Mortar: Reloaded, Enchant Bracer - Inferior
+  Stamina and four Season of Discovery poisons. Checked against timesaver.gg's WoW Forever trainer lists.
+
 ## v1.14.0 (2026-11-26)
 
 ### Added
