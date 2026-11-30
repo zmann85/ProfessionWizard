@@ -434,6 +434,18 @@ local function buyPrice(id)
   if a then return a, "ah" end
 end
 
+-- where a recipe item comes from: "vendor" (a vendor sells it), "bop" (binds on pickup: never on the auction
+-- house, so a vendor or a drop) or "ah"
+function L.recipeSource(item)
+  local _, where = buyPrice(item)
+  if where == "vendor" or (ns.VENDOR_ITEMS and ns.VENDOR_ITEMS[item]) then return "vendor" end
+  local bind = select(14, GetItemInfo(item))
+  if bind == 1 then return "bop" end
+  return "ah"
+end
+L.VENDOR_COLOR = "|cff6fc3ff" -- recipes you have to fetch somewhere
+
+
 -- read every vendor you open, so its prices are known from then on
 function L.readMerchant()
   -- WoW Forever's client has C_MerchantFrame.GetItemInfo (a table) instead of Classic's GetMerchantItemInfo;
@@ -1945,9 +1957,15 @@ function L.makeStep(i)
     elseif r.plans > 0 then
       local _, link = GetItemInfo(r.plans)
       GameTooltip:AddLine("Needs " .. (link or "a recipe item") .. ", not taught by trainers.", 1, 0.82, 0.45, true)
-      local rp, where = buyPrice(r.plans)
-      if rp then
-        GameTooltip:AddDoubleLine(where == "vendor" and "Recipe at a vendor" or "Recipe on the AH", money(rp), 0.8, 0.8, 0.8, 1, 1, 1)
+      local rp = buyPrice(r.plans)
+      local src = L.recipeSource(r.plans)
+      if src == "vendor" then
+        GameTooltip:AddLine("Sold by a vendor: you have to go there to buy it.", 0.44, 0.76, 1, true)
+        if rp then GameTooltip:AddDoubleLine("Recipe at the vendor", money(rp), 0.8, 0.8, 0.8, 1, 1, 1) end
+      elseif src == "bop" then
+        GameTooltip:AddLine("Binds when picked up, so it's never on the auction house: you get it from a vendor or a drop yourself.", 0.44, 0.76, 1, true)
+      elseif rp then
+        GameTooltip:AddDoubleLine("Recipe on the AH", money(rp), 0.8, 0.8, 0.8, 1, 1, 1)
       else
         GameTooltip:AddLine("No price for the recipe yet: SCAN AH looks it up too.", 0.8, 0.8, 0.8, true)
       end
@@ -3916,9 +3934,15 @@ refresh = function()
             info = info .. "  ·  " .. warm .. ((ns.TRAINER_NOTES or {})[r.spell] and "special trainer" or "trainer")
               .. (fee > 0 and (" " .. money(fee)) or "") .. "|r"
           elseif r.plans > 0 then
-            local rp, where = buyPrice(r.plans)
-            if rp then
-              info = info .. "  ·  " .. warm .. "recipe ~" .. money(rp) .. (where == "vendor" and " vendor" or " AH") .. "|r"
+            local rp = buyPrice(r.plans)
+            local src = L.recipeSource(r.plans)
+            if src == "vendor" then
+              -- stands out: you have to travel to that vendor
+              info = info .. "  ·  " .. L.VENDOR_COLOR .. "recipe from a vendor" .. (rp and (" ~" .. money(rp)) or "") .. "|r"
+            elseif src == "bop" then
+              info = info .. "  ·  " .. L.VENDOR_COLOR .. "recipe: vendor or drop, not on the AH|r"
+            elseif rp then
+              info = info .. "  ·  " .. warm .. "recipe ~" .. money(rp) .. " AH|r"
             else
               info = info .. "  ·  " .. warm .. "recipe: no price yet|r"
             end
@@ -4090,8 +4114,7 @@ refresh = function()
   for _, st in ipairs(steps) do
     local r = st.r
     if r and not isKnown(r) and not L.trainable(r) and (r.plans or 0) > 0 and L.haveOf(r.plans) == 0 then
-      local _, where = buyPrice(r.plans)
-      if where ~= "vendor" then planBuys[#planBuys + 1] = r.plans; GetItemInfo(r.plans) end -- asks the server for the name early
+      if L.recipeSource(r.plans) == "ah" then planBuys[#planBuys + 1] = r.plans; GetItemInfo(r.plans) end -- asks the server for the name early
     end
   end
   frame.planBuys = planBuys
