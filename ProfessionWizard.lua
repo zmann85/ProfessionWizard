@@ -1068,11 +1068,16 @@ end
 local function plan(route, cur, target)
   local steps = {}
   local list = recipes(route.pid)
-  -- cut every segment at 75, 150 and 225: you can't craft past a cap before training the next rank
+  -- cut segments at 75, 150 and 225 where you still have to train the next rank (not at ranks you have)
+  local _, cap = readSkill(route.pid)
+  local cuts, isCut = {}, {}
+  for _, c in ipairs({ 75, 150, 225 }) do
+    if not cap or c >= cap then cuts[#cuts + 1] = c; isCut[c] = true end
+  end
   local segs = {}
   for _, seg in ipairs(route.segs) do
     local a = seg.from
-    for _, c in ipairs({ 75, 150, 225 }) do
+    for _, c in ipairs(cuts) do
       if a < c and c < seg.to then
         segs[#segs + 1] = { from = a, to = c, spell = seg.spell, plans = seg.plans, where = seg.where }
         a = c
@@ -1093,7 +1098,7 @@ local function plan(route, cur, target)
         end
         local crafts = math.ceil(exp * (1 + (ProfessionWizardDB.buffer or 0) / 100) - 0.001)
         local last = steps[#steps]
-        if last and last.r == r and a ~= 75 and a ~= 150 and a ~= 225 then
+        if last and last.r == r and not isCut[a] then
           last.to = b; last.crafts = last.crafts + crafts
         else
           steps[#steps + 1] = { r = r, from = a, to = b, crafts = crafts, plans = seg.plans, where = seg.where }

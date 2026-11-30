@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Steps are only split at 75, 150 or 225 where you still have to train that rank. With Artisan already learned,
+  Nightscape Pants from 216 to 236 is one step again instead of 216-225 and 225-236.
+
 ## v1.14.1 (2026-11-29)
 
 ### Fixed
