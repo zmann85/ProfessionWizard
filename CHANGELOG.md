@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.14.2 (2026-11-30)
 
 ### Fixed
 - Steps are only split at 75, 150 or 225 where you still have to train that rank. With Artisan already learned,
