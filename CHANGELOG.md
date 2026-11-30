@@ -3,9 +3,10 @@
 ## Unreleased
 
 ### Changed
-- Recipes you have to fetch stand out in blue on their step: "recipe from a vendor", or "vendor or drop, not on
-  the AH" for ones that bind on pickup (like Recipe: Nature Protection Potion in Tanaris). The step's tooltip says
-  so too, and SEARCH MISSING no longer looks for them at the auction house.
+- Recipes you have to fetch stand out in blue on their step. For 725 vendor recipes the step names who sells it
+  for your faction and where (like "recipe: Glyx Brewright, Stranglethorn Vale"); others say "recipe from a
+  vendor", or "vendor or drop, not on the AH" when they bind on pickup. The step's tooltip says so too, and
+  SEARCH MISSING no longer looks for them at the auction house. Vendor list from timesaver.gg.
 
 ## v1.14.2 (2026-11-30)
 

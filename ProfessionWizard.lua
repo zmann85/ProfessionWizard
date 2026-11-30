@@ -436,9 +436,23 @@ end
 
 -- where a recipe item comes from: "vendor" (a vendor sells it), "bop" (binds on pickup: never on the auction
 -- house, so a vendor or a drop) or "ah"
-function L.recipeSource(item)
+-- who sells the recipe for a spell, for your faction: "Name, Zone" (or nil), plus the other faction's vendor
+-- when only they have one
+function L.recipeVendor(spell)
+  local v = spell and ns.RECIPE_VENDORS and ns.RECIPE_VENDORS[spell]
+  if not v then return nil end
+  local names = ns.RECIPE_VENDOR_NAMES
+  local mine, other = v[1], v[2]
+  if UnitFactionGroup("player") == "Horde" then mine, other = v[2], v[1] end
+  local i = mine or v[3]
+  if i then return names[i] end
+  return nil, other and names[other]
+end
+
+function L.recipeSource(item, spell)
   local _, where = buyPrice(item)
   if where == "vendor" or (ns.VENDOR_ITEMS and ns.VENDOR_ITEMS[item]) then return "vendor" end
+  if L.recipeVendor(spell) then return "vendor" end
   local bind = select(14, GetItemInfo(item))
   if bind == 1 then return "bop" end
   return "ah"
@@ -1958,12 +1972,19 @@ function L.makeStep(i)
       local _, link = GetItemInfo(r.plans)
       GameTooltip:AddLine("Needs " .. (link or "a recipe item") .. ", not taught by trainers.", 1, 0.82, 0.45, true)
       local rp = buyPrice(r.plans)
-      local src = L.recipeSource(r.plans)
-      if src == "vendor" then
+      local src = L.recipeSource(r.plans, r.spell)
+      local vend, otherVend = L.recipeVendor(r.spell)
+      local bop = select(14, GetItemInfo(r.plans)) == 1
+      if vend then
+        GameTooltip:AddLine("Sold by " .. vend .. ": you have to go there to buy it"
+          .. (bop and " yourself, it binds when picked up." or "."), 0.44, 0.76, 1, true)
+        if rp then GameTooltip:AddDoubleLine("Recipe at the vendor", money(rp), 0.8, 0.8, 0.8, 1, 1, 1) end
+      elseif src == "vendor" then
         GameTooltip:AddLine("Sold by a vendor: you have to go there to buy it.", 0.44, 0.76, 1, true)
         if rp then GameTooltip:AddDoubleLine("Recipe at the vendor", money(rp), 0.8, 0.8, 0.8, 1, 1, 1) end
       elseif src == "bop" then
         GameTooltip:AddLine("Binds when picked up, so it's never on the auction house: you get it from a vendor or a drop yourself.", 0.44, 0.76, 1, true)
+        if otherVend then GameTooltip:AddLine("Only the other faction has a vendor for it (" .. otherVend .. ").", 0.8, 0.8, 0.8, true) end
       elseif rp then
         GameTooltip:AddDoubleLine("Recipe on the AH", money(rp), 0.8, 0.8, 0.8, 1, 1, 1)
       else
@@ -3935,9 +3956,12 @@ refresh = function()
               .. (fee > 0 and (" " .. money(fee)) or "") .. "|r"
           elseif r.plans > 0 then
             local rp = buyPrice(r.plans)
-            local src = L.recipeSource(r.plans)
-            if src == "vendor" then
+            local src = L.recipeSource(r.plans, r.spell)
+            local vend = L.recipeVendor(r.spell)
+            if vend then
               -- stands out: you have to travel to that vendor
+              info = info .. "  ·  " .. L.VENDOR_COLOR .. "recipe: " .. vend .. (rp and (" ~" .. money(rp)) or "") .. "|r"
+            elseif src == "vendor" then
               info = info .. "  ·  " .. L.VENDOR_COLOR .. "recipe from a vendor" .. (rp and (" ~" .. money(rp)) or "") .. "|r"
             elseif src == "bop" then
               info = info .. "  ·  " .. L.VENDOR_COLOR .. "recipe: vendor or drop, not on the AH|r"
@@ -4114,7 +4138,7 @@ refresh = function()
   for _, st in ipairs(steps) do
     local r = st.r
     if r and not isKnown(r) and not L.trainable(r) and (r.plans or 0) > 0 and L.haveOf(r.plans) == 0 then
-      if L.recipeSource(r.plans) == "ah" then planBuys[#planBuys + 1] = r.plans; GetItemInfo(r.plans) end -- asks the server for the name early
+      if L.recipeSource(r.plans, r.spell) == "ah" then planBuys[#planBuys + 1] = r.plans; GetItemInfo(r.plans) end -- asks the server for the name early
     end
   end
   frame.planBuys = planBuys
