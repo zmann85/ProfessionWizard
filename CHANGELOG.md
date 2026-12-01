@@ -8,6 +8,10 @@
   vendor", or "vendor or drop, not on the AH" when they bind on pickup. The step's tooltip says so too, and
   SEARCH MISSING no longer looks for them at the auction house. Vendor list from timesaver.gg.
 
+### Fixed
+- GOALS: ADD RECIPE finds enchants too (they make no item, so they were left out). They show with the enchant's
+  icon and tooltip.
+
 ## v1.14.2 (2026-11-30)
 
 ### Fixed

@@ -1796,7 +1796,7 @@ function L.makeRow(i)
     self.hl:Show()
     if row.header then
       GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-      GameTooltip:SetItemByID(row.id)
+      if row.id and row.id > 0 then GameTooltip:SetItemByID(row.id) else GameTooltip:SetSpellByID(row.spell) end
       GameTooltip:Show()
       return
     end
@@ -2150,7 +2150,8 @@ function L.pinSearch()
       for _, pr in ipairs(PROFS) do
         if not pr.gather then
           for _, r in ipairs(recipes(pr.id).list) do
-            if r.creates > 0 and r.name:lower():find(q, 1, true) then found[#found + 1] = r end
+            -- enchants make no item but still need materials, so they count too
+            if (r.creates > 0 or #r.mats > 0) and r.name:lower():find(q, 1, true) then found[#found + 1] = r end
           end
         end
       end
@@ -3317,6 +3318,14 @@ function L.wishAdd(r, d)
   if d > 0 then list[#list + 1] = { spell = r.spell, pid = r.prof, n = d } end
 end
 
+-- a wanted item's icon; enchants make no item, so they show the enchant's own icon
+function L.goalIcon(row)
+  if row.id and row.id > 0 then return GetIcon and GetIcon(row.id) or 134400 end
+  local tex = C_Spell and C_Spell.GetSpellTexture and C_Spell.GetSpellTexture(row.spell)
+    or (GetSpellTexture and GetSpellTexture(row.spell))
+  return tex or 136244
+end
+
 function L.renderGoals(warm, green, red, dim)
   for _, c in ipairs(frame.ctrl) do c:Hide() end
   for _, c in ipairs(frame.milestones) do c:Hide() end
@@ -3373,7 +3382,7 @@ function L.renderGoals(warm, green, red, dim)
     local r = recipes(w.pid).bySpell[w.spell]
     if r then
       local crafts = math.ceil(w.n / math.max(1, r.made or 1))
-      list[#list + 1] = { header = true, id = r.creates, name = r.name, n = w.n, missing = 0, need = 0 }
+      list[#list + 1] = { header = true, id = r.creates, spell = r.spell, name = r.name, n = w.n, missing = 0, need = 0 }
       local group = {}
       for _, m in ipairs(r.mats) do
         local id, n = m[1], m[2] * crafts
@@ -3417,7 +3426,7 @@ function L.renderGoals(warm, green, red, dim)
         r.sep:SetShown(i > 1)
         r.icon:ClearAllPoints(); r.icon:SetPoint("LEFT", 0, 0)
         r.name:ClearAllPoints(); r.name:SetPoint("LEFT", 22, 0); r.name:SetWidth(400)
-        r.icon:SetTexture(GetIcon and GetIcon(row.id) or 134400)
+        r.icon:SetTexture(L.goalIcon(row))
         r.name:SetText(warm .. row.name .. "|r" .. (row.n > 1 and (dim .. "  x" .. row.n .. "|r") or ""))
         r.name:SetTextColor(1, 1, 1, 1)
         r.need:SetText(""); r.have:SetText(""); r.status:SetText("")
