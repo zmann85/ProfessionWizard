@@ -1,7 +1,8 @@
 -- ProfessionWizard_Data (GNU GPL v2, see LICENSE.txt): recipe data for Profession Wizard.
 local ns = ProfessionWizardAPI
 if not ns then return end
--- Generated from WoW Forever client data (build 1.60.1.70245, via wow-profession-journal, MIT)
+-- Generated from WoW Forever client data (build 1.60.1.70245, via wow-profession-journal, MIT;
+-- 4 recipes added from build 1.60.1.71139 via wago.tools)
 -- plus AtlasLoot (GPL) learn levels and crafted amounts. Do not edit by hand: rerun gen.py.
 -- { spell, learn, yellow, grey, creates, amountMade, plansItem, fromTrainer, name, { item, count, item, count, ... } }
 ns.RECIPES = {
@@ -1023,6 +1024,7 @@ ns.RECIPES = {
     { 1299915, 300, 320, 330, 276539, 1, 276543, 0, "Spiritcaller Gloves", { 274030, 3, 15407, 2, 248825, 18, 14341, 8 } },
     { 1299916, 300, 320, 330, 276540, 1, 276544, 0, "Spiritcaller Mantle", { 274030, 3, 15407, 2, 248825, 18, 14341, 8 } },
     { 1299917, 300, 320, 330, 276541, 1, 276545, 0, "Spiritcaller Boots", { 274030, 3, 15407, 2, 248825, 18, 14341, 8 } },
+    { 1294289, 165, 170, 180, 274490, 1, 274491, 0, "Centaur Hoofwarmers", { 4304, 12, 8343, 2 } },
   },
   [171] = { -- Alchemy
     { 1245246, 10, 10, 15, 247754, 1, 0, 1, "Minor Arcane Elixir", { 2447, 1, 3371, 1 } },
@@ -2245,5 +2247,8 @@ ns.RECIPES = {
     { 1249128, 300, 320, 360, 220606, 1, 249529, 0, "Idol of the Dream", { 14344, 2, 16203, 4, 16204, 6, 249431, 8, 249430, 4, 249409, 2, 11291, 4 } },
     { 1249152, 300, 320, 360, 228175, 1, 249530, 0, "Libram of Holy Alacrity", { 14344, 4, 16203, 3, 16204, 4, 249431, 8, 249430, 4, 249409, 2, 10308, 4 } },
     { 1249154, 300, 320, 360, 228176, 1, 249532, 0, "Totem of Thunder", { 14344, 1, 16203, 8, 16204, 10, 249431, 8, 249430, 4, 249409, 2, 11291, 4 } },
+    { 1328948, 280, 280, 300, 0, 1, 289560, 0, "Enchant Boots - Speed", { 11178, 2, 11176, 8, 11175, 2, 12361, 1 } },
+    { 1213622, 300, 320, 360, 0, 1, 249536, 0, "Enchant Gloves - Holy Power", { 20725, 2, 14344, 5, 13180, 5, 12735, 2 } },
+    { 1213626, 300, 320, 360, 0, 1, 249534, 0, "Enchant Gloves - Arcane Power", { 20725, 2, 14344, 5, 12753, 2 } },
   },
 }

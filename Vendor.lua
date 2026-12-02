@@ -39,6 +39,7 @@ ns.NO_SOURCE = {
   [12900] = true, -- Mobile Alarm
   -- marked as trainer recipes in the client data, but no WoW Forever trainer list has them (timesaver.gg,
   -- 29 Nov 2026), and the Classic ones were never taught: Draught of Tongues was planned and isn't in game
+  [1251750] = true, -- Disorienting Smog Potion: gone from the client since build 1.60.1.71139
   [2365] = true,    -- Draught of Tongues
   [1250775] = true, -- Revealing Draught
   [1255241] = true, -- Cleansing Stew

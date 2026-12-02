@@ -2977,6 +2977,31 @@ function L.auctionatorAge(id)
   if ok and type(d) == "number" then return d end
 end
 
+-- when Auctionator last had fresh prices: its own scan times, or the last visit to the auction house (it reads
+-- prices while you browse). Its item ages count calendar days, so a scan an hour before midnight is "a day old"
+-- just after it; this is the real time instead.
+function L.auctionatorLastScan()
+  local st = Auctionator and Auctionator.SavedState
+  local t = ProfessionWizardDB.ahSeen and ProfessionWizardDB.ahSeen[GetRealmName() or "?"] or 0
+  if type(st) == "table" then
+    for _, k in ipairs({ "TimeOfLastGetAllScan", "TimeOfLastReplicateScan", "TimeOfLastBrowseScan" }) do
+      if type(st[k]) == "number" and st[k] > t and st[k] <= time() then t = st[k] end
+    end
+  end
+  return t > 0 and t or nil
+end
+
+-- an Auctionator price's age in days: 0 or 1 calendar day means "since the last scan" when that was recent
+function L.auctionatorAgeReal(id)
+  local d = L.auctionatorAge(id)
+  if not d then return nil end
+  if d <= 1 then
+    local last = L.auctionatorLastScan()
+    if last and time() - last < 2 * 86400 then return math.min(d, (time() - last) / 86400) end
+  end
+  return d
+end
+
 local function priceState(pid, cur, target)
   local key = pid .. ":" .. cur .. ":" .. target
   local c = priceCache[key]
@@ -3007,7 +3032,7 @@ local function priceState(pid, cur, target)
     local o = own[id]
     local src = ProfessionWizardDB.priceSource or "auto"
     local ageO = src ~= "auctionator" and o and o.p and o.t and (time() - o.t) / 86400 or nil
-    local ageA = src ~= "own" and L.auctionatorPrice(id) and (L.auctionatorAge(id) or 0) or nil
+    local ageA = src ~= "own" and L.auctionatorPrice(id) and (L.auctionatorAgeReal(id) or 0) or nil
     local age = (ageO and ageA and math.min(ageO, ageA)) or ageO or ageA
     if age then
       priced = priced + 1
@@ -3299,7 +3324,11 @@ end
 
 local function onAuction(event, arg1)
   if event == "AUCTION_HOUSE_SHOW" then ahOpen = true
-  elseif event == "AUCTION_HOUSE_CLOSED" then ahOpen = false
+  elseif event == "AUCTION_HOUSE_CLOSED" then
+    ahOpen = false
+    ProfessionWizardDB.ahSeen = ProfessionWizardDB.ahSeen or {}
+    ProfessionWizardDB.ahSeen[GetRealmName() or "?"] = time()
+    L.clearPriceCache()
   elseif event == "AUCTION_HOUSE_BROWSE_RESULTS_UPDATED" or event == "AUCTION_HOUSE_BROWSE_RESULTS_ADDED" then
     if scan and scan.batch then
       -- the results come in a moment after the event

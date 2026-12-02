@@ -11,8 +11,12 @@
 ### Fixed
 - GOALS: ADD RECIPE finds enchants too (they make no item, so they were left out). They show with the enchant's
   icon and tooltip.
-- Recipes go by the names the game shows. WoW Forever renamed some (Enchant Gloves - Healing Power is Holy Power
-  there), and those couldn't be found by their new name. The old name still finds them.
+- New recipes from the latest WoW Forever client: Enchant Gloves - Holy Power and Arcane Power, Enchant Boots -
+  Speed, and Centaur Hoofwarmers. Disorienting Smog Potion is gone from the game and no longer planned.
+- Recipes go by the names the game shows, in case Forever renames one. The old name still finds them.
+- The "prices are over a day old" warning went by Auctionator's calendar days, so a scan an hour before midnight
+  counted as old right after it. It now goes by the time since Auctionator's last scan (or your last visit to the
+  auction house).
 - GOALS: the "prices are over a day old" warning from the skilling route no longer lies over the materials list.
 
 ## v1.14.2 (2026-11-30)
