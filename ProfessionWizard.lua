@@ -3346,6 +3346,7 @@ function L.renderGoals(warm, green, red, dim)
   for _, c in ipairs(frame.ctrl) do c:Hide() end
   for _, c in ipairs(frame.milestones) do c:Hide() end
   frame.cast:Hide(); frame.empty:Hide(); frame.more:Hide(); frame.share:Hide()
+  if frame.hint then frame.hint:Hide() end -- the route's price warning doesn't belong here
   placeSmelt(nil, 0, false, true)
   L.hideSecure(openBtn)
   frame.title:SetText("Goals")

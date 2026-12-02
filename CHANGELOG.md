@@ -13,6 +13,7 @@
   icon and tooltip.
 - Recipes go by the names the game shows. WoW Forever renamed some (Enchant Gloves - Healing Power is Holy Power
   there), and those couldn't be found by their new name. The old name still finds them.
+- GOALS: the "prices are over a day old" warning from the skilling route no longer lies over the materials list.
 
 ## v1.14.2 (2026-11-30)
 
