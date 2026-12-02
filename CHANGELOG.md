@@ -11,6 +11,8 @@
 ### Fixed
 - GOALS: ADD RECIPE finds enchants too (they make no item, so they were left out). They show with the enchant's
   icon and tooltip.
+- Recipes go by the names the game shows. WoW Forever renamed some (Enchant Gloves - Healing Power is Holy Power
+  there), and those couldn't be found by their new name. The old name still finds them.
 
 ## v1.14.2 (2026-11-30)
 

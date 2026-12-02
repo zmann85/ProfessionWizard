@@ -297,6 +297,16 @@ function L.applyFix(r)
   if f then r.y, r.g = f.y or r.y, f.g or r.g end
 end
 
+function L.spellName(spell)
+  if C_Spell and C_Spell.GetSpellName then return C_Spell.GetSpellName(spell) end
+  return GetSpellInfo and (GetSpellInfo(spell)) or nil
+end
+
+-- does a recipe's name (as the game shows it, or as the data has it) contain q
+function L.nameHas(r, q)
+  return r.name:lower():find(q, 1, true) or (r.oldName and r.oldName:lower():find(q, 1, true))
+end
+
 local function recipes(pid)
   local c = cache[pid]
   if c then return c end
@@ -306,10 +316,15 @@ local function recipes(pid)
       plans = t[7], trainer = (t[8] == 1), name = t[9], mats = {}, prof = pid }
     local m = t[10] or {}
     for i = 1, #m, 2 do r.mats[#r.mats + 1] = { m[i], m[i + 1] } end
+    -- the name the game shows (Forever renamed some, like Healing Power to Holy Power); the data's name is kept
+    -- for searching and matching too
+    local live = L.spellName(r.spell)
+    if live and live ~= "" and live ~= r.name then r.oldName = r.name; r.name = live end
     L.applyFix(r)
     c.list[#c.list + 1] = r
     c.bySpell[r.spell] = r
     c.byName[r.name] = r
+    if r.oldName then c.byName[r.oldName] = c.byName[r.oldName] or r end
     if r.creates > 0 then
       c.byCreates[r.creates] = c.byCreates[r.creates] or {}
       table.insert(c.byCreates[r.creates], r)
@@ -1418,6 +1433,7 @@ findRecipeRaw = function(r)
   if not rc or not r or r.prof ~= tsProf then return nil end
   if r.creates > 0 and rc.byItem[r.creates] then return rc.byItem[r.creates] end
   if rc.byName[r.name] then return rc.byName[r.name] end
+  if r.oldName and rc.byName[r.oldName] then return rc.byName[r.oldName] end
   local n = r.creates > 0 and GetItemInfo(r.creates)
   if n and rc.byName[n] then return rc.byName[n] end
   local want_ = r.name:lower()
@@ -2151,7 +2167,7 @@ function L.pinSearch()
         if not pr.gather then
           for _, r in ipairs(recipes(pr.id).list) do
             -- enchants make no item but still need materials, so they count too
-            if (r.creates > 0 or #r.mats > 0) and r.name:lower():find(q, 1, true) then found[#found + 1] = r end
+            if (r.creates > 0 or #r.mats > 0) and L.nameHas(r, q) then found[#found + 1] = r end
           end
         end
       end
@@ -2175,7 +2191,7 @@ function L.pinSearch()
   if not pid then return end
   local pins, bans = L.pins(pid), L.bans(pid)
   for _, r in ipairs(recipes(pid).list) do
-    if (q == "" and (pins[r.spell] or bans[r.spell])) or (#q >= 2 and r.name:lower():find(q, 1, true)) then found[#found + 1] = r end
+    if (q == "" and (pins[r.spell] or bans[r.spell])) or (#q >= 2 and L.nameHas(r, q)) then found[#found + 1] = r end
   end
   table.sort(found, function(a, b) if a.learn ~= b.learn then return a.learn < b.learn end return a.name < b.name end)
   local cur = (readSkill(pid)) or 1
