@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.15.0 (2026-12-03)
 
 ### Changed
 - Recipes you have to fetch stand out in blue on their step. For 725 vendor recipes the step names who sells it
