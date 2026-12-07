@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- A character without a crafting profession, which opens on a saved list, now has the + and GOALS buttons there
+  too, so it can plan a profession or use GOALS.
+
 ## v1.15.0 (2026-12-03)
 
 ### Changed

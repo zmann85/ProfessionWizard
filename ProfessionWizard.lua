@@ -2521,6 +2521,7 @@ local function build()
   frame.addProf = chip(frame, "+", 24)
   frame.addProf:SetScript("OnClick", function()
     frame.addMode = not frame.addMode or nil
+    viewing = nil
     if refresh then refresh() end
   end)
   tip(frame.addProf, "Plan another profession",
@@ -3514,6 +3515,14 @@ local function renderSheet(g, warm, green, red, dim)
   for _, c in ipairs(profChips) do c:Hide() end
   frame.addProf:Hide(); frame.goalsChip:Hide()
   frame.pinBtn:Hide(); frame.pinPop:Hide()
+  -- a character without a profession lands here, so it still gets + (plan one) and GOALS
+  local chipRow = not shownProf()
+  if chipRow then
+    frame.addProf:ClearAllPoints(); frame.addProf:SetPoint("TOPLEFT", PAD, -76)
+    frame.addProf.text:SetText("+"); frame.addProf:SetActive(false); frame.addProf:Show()
+    frame.goalsChip:ClearAllPoints(); frame.goalsChip:SetPoint("TOPRIGHT", -PAD, -76)
+    frame.goalsChip:SetActive(false); frame.goalsChip:Show()
+  end
   for _, c in ipairs(frame.ctrl) do c:Hide() end
   for _, c in ipairs(frame.milestones) do c:Hide() end
   frame.cast:Hide(); frame.empty:Hide(); frame.more:Hide()
@@ -3521,7 +3530,7 @@ local function renderSheet(g, warm, green, red, dim)
   frame.sub:SetText("saved " .. ago(g.time) .. "  ·  send what you have, buy the rest  ·  LISTS to go back")
   frame.bar:SetWidth(math.max(1, (frame:GetWidth() - 2) * math.max(0, math.min(1, (g.skill or 0) / 300))))
 
-  local y = 80
+  local y = chipRow and 102 or 80
   frame.stepsHead:ClearAllPoints(); frame.stepsHead:SetPoint("TOPLEFT", PAD, -y); frame.stepsHead:Show()
   y = y + 16
   local data = recipes(g.pid)
@@ -3800,7 +3809,7 @@ refresh = function()
   local pid = shownProf()
   frame.lists:SetActive(viewing and true or false)
   -- a character without a crafting profession shows the newest saved list instead
-  if not viewing and not pid and not frame.goalsMode then
+  if not viewing and not pid and not frame.goalsMode and not frame.addMode then
     local first = L.sheetList()[1]
     if first then viewing = first.key end
   end
