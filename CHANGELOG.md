@@ -6,6 +6,9 @@
 - A character without a crafting profession, which opens on a saved list, now has the + and GOALS buttons there
   too, so it can plan a profession or use GOALS.
 - TAKE FOR NEXT also takes what the route makes a material from, like Rough Stone for Rough Blasting Powder.
+- Recipes that need a tool in your bags (Arclight Spanner, Blacksmith Hammer, Gyromatic Micro-Adjustor, the
+  enchanting rods, the Philosopher's Stone) put that tool on the materials list when you don't have one, to make
+  or buy; a better one of the same kind counts. The step's tooltip says which tool it needs. From the client data.
 
 ## v1.15.0 (2026-12-03)
 

@@ -1168,9 +1168,51 @@ function L.fromOwned(id, ctx)
   end
 end
 
+-- does a tool item count as tool kind k (the same tool, or a better one of its type)
+function L.toolFits(item, k)
+  local need = ns.TOOL_KINDS[k]
+  local ik = ns.TOOL_ITEMS[item]
+  local have = ik and (ns.TOOL_KINDS[ik] or ns.TOOL_KIND_EXTRA[ik])
+  if not (need and have) or have[1] ~= need[1] then return false end
+  return bit.band(have[2], need[2]) == need[2]
+end
+
+-- do you have a tool of kind k (bags, bank, mail, or an alt that could send it)
+function L.ownsTool(k)
+  for item in pairs(ns.TOOL_ITEMS) do
+    if L.toolFits(item, k) and L.haveOf(item) > 0 then return true end
+  end
+  return false
+end
+
+-- the tools a set of steps needs that you don't have: item -> earliest skill it's needed at. Of the enchanting
+-- rods (and the Philosopher's Stone) only the best one counts: making it uses up the lesser ones.
+function L.toolNeeds(steps)
+  local best, out = {}, {}
+  for _, st in ipairs(steps) do
+    for _, k in ipairs(st.r and ns.RECIPE_TOOLS and ns.RECIPE_TOOLS[st.r.spell] or {}) do
+      local kind = ns.TOOL_KINDS[k]
+      if kind and not L.ownsTool(k) then
+        local key = kind[1] == 24 and k or ("t" .. kind[1]) -- spanner and hammer are separate; rods aren't
+        local b = best[key]
+        if not b or kind[2] > ns.TOOL_KINDS[b.k][2] then best[key] = { k = k, at = math.min(st.from or 0, b and b.at or 999) }
+        else b.at = math.min(b.at, st.from or 0) end
+      end
+    end
+  end
+  for _, b in pairs(best) do out[ns.TOOL_KINDS[b.k][3]] = b.at end
+  return out
+end
+
 local function materials(steps, ctx)
   local base, order, produced, seen = {}, {}, {}, {}
   local function note(id) if not seen[id] then seen[id] = true; order[#order + 1] = id end end
+  -- a tool you need once (Arclight Spanner, Blacksmith Hammer, a rod): one to get, made or bought
+  ctx.at = ctx.at or {}
+  for item, at in pairs(L.toolNeeds(steps)) do
+    base[item] = 1; note(item)
+    ctx.at[item] = math.min(ctx.at[item] or 999, at)
+  end
   for _, st in ipairs(steps) do
     if st.r then
       for _, m in ipairs(st.r.mats) do
@@ -1984,6 +2026,14 @@ function L.makeStep(i)
       end
       local fee = L.trainCost(r)
       if fee > 0 then GameTooltip:AddDoubleLine("Training costs", money(fee), 0.8, 0.8, 0.8, 1, 1, 1) end
+      for _, k in ipairs(ns.RECIPE_TOOLS and ns.RECIPE_TOOLS[r.spell] or {}) do
+        local kind = ns.TOOL_KINDS[k]
+        if kind then
+          local name = GetItemInfo(kind[3]) or ("item " .. kind[3])
+          if L.ownsTool(k) then GameTooltip:AddLine("Needs " .. name .. " in your bags (you have one).", 0.8, 0.8, 0.8, true)
+          else GameTooltip:AddLine("Needs " .. name .. " in your bags: you don't have one yet, so it's on the materials list.", 1, 0.45, 0.4, true) end
+        end
+      end
     elseif r.plans > 0 then
       local _, link = GetItemInfo(r.plans)
       GameTooltip:AddLine("Needs " .. (link or "a recipe item") .. ", not taught by trainers.", 1, 0.82, 0.45, true)
