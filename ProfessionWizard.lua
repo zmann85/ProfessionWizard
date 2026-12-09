@@ -4546,7 +4546,12 @@ function L.takeWants(pid)
   if not (route and route.segs) or upto <= cur then return nil end
   local list = materials(plan(route, cur, upto), newCtx(pid, cur))
   local want = {}
-  for _, row in ipairs(list) do want[row.id] = (want[row.id] or 0) + (row.need or 0) end
+  for _, row in ipairs(list) do
+    want[row.id] = (want[row.id] or 0) + (row.need or 0)
+    -- what you own and turn into this (rough stone for rough blasting powder): the route counts on it, so it
+    -- comes out of the mail too
+    if row.src and row.srcN then want[row.src] = (want[row.src] or 0) + row.srcN end
+  end
   for id, n in pairs(want) do
     want[id] = n - L.bagCount(id)
     if want[id] <= 0 then want[id] = nil end
