@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.15.1 (2026-12-09)
 
 ### Fixed
 - A character without a crafting profession, which opens on a saved list, now has the + and GOALS buttons there
